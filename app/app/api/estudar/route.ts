@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { GoogleGenAI } from "@google/generative-ai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { createClient } from "@supabase/supabase-js";
 
 // Inicializa o banco de dados com as variáveis que salvamos no arquivo secreto
@@ -7,6 +7,8 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 );
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+
 
 export async function POST(request: Request) {
   try {
@@ -23,14 +25,13 @@ export async function POST(request: Request) {
     const textoDoPDF = buffer.toString("utf-8");
 
     // Chamada da Inteligência Artificial
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
-    const model = ai.getGenerativeModel({ model: "gemini-3.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash" });
 
     const promptSystem = `Você é o assistente oficial do aplicativo Tribunal90. 
     Gere um cronograma estruturado e dicas de estudo baseando-se estritamente neste texto: ${textoDoPDF}`;
 
-    const result = await model.generateContent(promptSystem);
-    const respostaTexto = result.response.text();
+    const result = await model.generateContent(promptSystem, textodoPDF]);
+    const respostaTexto =result.response.text();
 
     // 💾 NOVO: Comando que salva o histórico gerado direto na tabela do Supabase
     const { error: dbError } = await supabase
