@@ -29,8 +29,7 @@ export async function POST(request: Request) {
     const promptSystem = `Você é o assistente oficial do aplicativo Tribunal90. 
     Gere um cronograma estruturado e dicas de estudo baseando-se estritamente neste texto: ${textoDoPDF}`;
 
-    const result = await model.generateContent(promptSystem);
-    const respostaTexto = result.response.text();
+    const result = await model.generateContent(promptSystem, textodoPDF]);
 
     // 💾 NOVO: Comando que salva o histórico gerado direto na tabela do Supabase
     const { error: dbError } = await supabase
